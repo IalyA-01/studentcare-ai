@@ -59,10 +59,17 @@ def predict(payload: PredictRequest, request: Request) -> PredictResponse:
 
     try:
         result = classifier.predict(payload.message)
+
+        scores = [r["score"] for r in result["all_results"]]
+        uncertain = scores[0] < 0.40 or (
+            len(scores) > 1 and scores[0] - scores[1] < 0.10
+        )
+
         return PredictResponse(
             category=result["category"],
             score=result["score"],
             all_results=result["all_results"],
+            uncertain=uncertain,
         )
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
