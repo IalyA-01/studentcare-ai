@@ -17,6 +17,7 @@ class PredictResponse(BaseModel):
     category: str
     score: float
     all_results: list[ClassificationScore]
+    uncertain: bool = False
 
 
 class ErrorResponse(BaseModel):
