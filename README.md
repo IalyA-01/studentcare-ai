@@ -1,12 +1,3 @@
----
-title: StudentCare AI
-emoji: 🎓
-colorFrom: blue
-colorTo: purple
-sdk: docker
-app_port: 7860
----
-
 # StudentCare AI
 
 StudentCare AI is a FastAPI application that uses a local, pretrained multilingual zero-shot classification model to classify a student's description into predefined difficulty categories.
@@ -195,25 +186,23 @@ Build and run the image with:
 
 ```bash
 docker build -t studentcare-ai .
-docker run --rm -p 7860:7860 studentcare-ai
+docker run --rm -e PORT=10000 -p 10000:10000 studentcare-ai
 ```
 
-The image downloads the model during the build. Open `http://localhost:7860/docs`
-and check `http://localhost:7860/health` before calling `/predict`.
+The image downloads the model during the build. Open `http://localhost:10000/docs`
+and check `http://localhost:10000/health` before calling `/predict`.
 
-## Hugging Face Spaces
+## Render deployment
 
-Create a Docker Space and push this repository to the Space repository. The
-Space builds the Dockerfile and starts the API on port 7860. Once the Space is
-running, its `/docs`, `/health`, and `/predict` endpoints are available at its
-`hf.space` URL. Check the build logs if the model download or startup fails.
+1. Create a Render account and select **New > Blueprint**.
+2. Connect the GitHub repository and select `render.yaml`.
+3. Create the web service. Render provides the public `PORT` environment variable automatically.
+4. Render builds the Dockerfile and starts the FastAPI service on that port.
+5. In the Render dashboard, verify `/health`, `/docs`, and `/predict` using the service URL.
 
-GitHub Actions runs the unit tests, builds the Docker image and exercises the
-API with the real model on pushes and pull requests. To enable deployment after
-successful checks on `main`, set the GitHub Actions repository variable
-`HF_SPACE_ID` to `username/space-name` and the repository secret `HF_TOKEN` to a
-Hugging Face token with write access to that Space. The deployment job is skipped
-until `HF_SPACE_ID` is set. Run the workflow manually to deploy after setup.
+If deploying manually instead of a Blueprint, create a **Web Service**, choose **Docker**, connect this repository, set the Docker path to `Dockerfile`, and add `TRANSFORMERS_OFFLINE=1` and `HF_HUB_OFFLINE=1` if they are not inherited from the Dockerfile.
+
+GitHub Actions runs unit tests, builds the Docker image, and exercises `/health` and `/predict` on pushes and pull requests. Render deploys the repository after GitHub integration is connected.
 
 Docker Desktop on Windows requires WSL2 and the Docker WSL integration to be enabled.
 

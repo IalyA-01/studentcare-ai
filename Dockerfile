@@ -17,5 +17,6 @@ RUN python scripts/download_model.py && rm -rf /home/user/.cache/huggingface
 
 COPY --chown=user:user app/ ./app/
 ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-EXPOSE 7860
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
+ENV PORT=10000
+EXPOSE 10000
+CMD ["/bin/sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
