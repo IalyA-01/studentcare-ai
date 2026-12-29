@@ -200,12 +200,29 @@ docker compose up --build
 
 The local Compose service uses port `7860`, matching Hugging Face Spaces.
 
-For manual Docker builds:
+Build and run the image manually with:
 
 ```bash
 docker build -t studentcare-ai .
-docker run --rm -p 8000:8000 studentcare-ai
+docker run --rm -p 7860:7860 studentcare-ai
 ```
+
+The image downloads the model during the build. Open `http://localhost:7860/docs`
+and check `http://localhost:7860/health` before calling `/predict`.
+
+## Hugging Face Spaces
+
+Create a Docker Space and push this repository to the Space repository. The
+Space builds the Dockerfile and starts the API on port 7860. Once the Space is
+running, its `/docs`, `/health`, and `/predict` endpoints are available at its
+`hf.space` URL. Check the build logs if the model download or startup fails.
+
+GitHub Actions runs the unit tests, builds the Docker image and exercises the
+API with the real model on pushes and pull requests. To enable deployment after
+successful checks on `main`, set the GitHub Actions repository variable
+`HF_SPACE_ID` to `username/space-name` and the repository secret `HF_TOKEN` to a
+Hugging Face token with write access to that Space. The deployment job is skipped
+until `HF_SPACE_ID` is set. Run the workflow manually to deploy after setup.
 
 Docker Desktop on Windows requires WSL2 and the Docker WSL integration to be enabled.
 
