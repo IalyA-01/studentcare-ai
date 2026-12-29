@@ -1,3 +1,13 @@
+---
+title: StudentCare AI
+emoji: 🎓
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # StudentCare AI
 
 StudentCare AI is a FastAPI application that uses a local, pretrained multilingual zero-shot classification model to classify a student's description into predefined difficulty categories.
@@ -182,11 +192,13 @@ python -m pytest tests/test_api.py -q
 
 ## Docker
 
-After Docker files are added, the application can be run with:
+The application can be started with Docker Compose:
 
 ```bash
 docker compose up --build
 ```
+
+The local Compose service uses port `7860`, matching Hugging Face Spaces.
 
 For manual Docker builds:
 
@@ -196,6 +208,35 @@ docker run --rm -p 8000:8000 studentcare-ai
 ```
 
 Docker Desktop on Windows requires WSL2 and the Docker WSL integration to be enabled.
+
+On Linux, start Docker with your distribution's service manager if it is installed:
+
+```bash
+sudo systemctl enable --now docker
+```
+
+## Hugging Face Spaces deployment
+
+1. Create a Hugging Face account and sign in.
+2. Create a new Space.
+3. Select **Docker** as the SDK and an appropriate hardware tier.
+4. Keep the repository name in `owner/space-name` format.
+5. In the GitHub repository, open **Settings > Secrets and variables > Actions**.
+6. Add these repository secrets:
+   - `HF_USERNAME`: your Hugging Face username
+   - `HF_TOKEN`: a Hugging Face write-access token
+   - `HF_SPACE_REPOSITORY`: the full repository name, for example `username/studentcare-ai`
+7. Push changes to `main`. GitHub Actions tests the code and pushes the repository to the Hugging Face Space.
+
+The Hugging Face Docker Space exposes the application on port `7860`. The model is downloaded during the image build because model weights are not stored in Git.
+
+To verify the deployed service, open:
+
+```text
+https://OWNER-STUDENTCARE-AI.hf.space
+```
+
+The exact URL is shown on the Space's **Settings** page.
 
 ## Troubleshooting
 
