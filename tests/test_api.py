@@ -57,3 +57,12 @@ def test_predict_rejects_empty_message(monkeypatch) -> None:
         response = client.post("/predict", json={"message": " "})
 
     assert response.status_code == 422
+
+
+def test_predict_rejects_long_message(monkeypatch) -> None:
+    monkeypatch.setattr(main, "StudentCareClassifier", FakeClassifier)
+
+    with TestClient(main.app) as client:
+        response = client.post("/predict", json={"message": "a" * 2001})
+
+    assert response.status_code == 422
