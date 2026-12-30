@@ -1,8 +1,8 @@
 # StudentCare AI
 
-StudentCare AI is a FastAPI application that uses a local, pretrained multilingual zero-shot classification model to classify a student's description into predefined difficulty categories.
+StudentCare AI is a FastAPI application that uses the pretrained `MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli` model for zero-shot text classification. It compares a student's description with five predefined French difficulty categories and returns the best-matching category together with scores for every category.
 
-The model is not trained by this project. It is downloaded once and then executed locally with CPU inference.
+This project does not train or fine-tune the model. The checkpoint is downloaded once and then used locally for CPU inference. The classifier only selects among the configured categories; it does not provide counseling, diagnoses, or a determination that a student has a particular condition.
 
 ## Categories
 
@@ -106,8 +106,10 @@ Alternatively, open Command Prompt and activate with:
 
 - `GET /` - application presentation
 - `GET /health` - model availability check
-- `POST /predict` - classify a student difficulty
+- `POST /predict` - classify a student difficulty (message must contain 1 to 2000 characters)
 - `GET /docs` - interactive Swagger documentation
+
+The classifier uses zero-shot classification with the five categories listed above and `multi_label=False`, so it ranks the input against one category at a time and returns the scores in descending order. The API sets `uncertain` to `true` when the top score is below `0.40` or when the gap between the top two scores is below `0.10`. This is a simple application-level flag, not a calibrated confidence estimate.
 
 Example prediction request:
 
@@ -122,17 +124,34 @@ Example response:
 ```json
 {
   "category": "difficultés académiques",
-  "score": 0.85,
+  "score": 0.48,
   "all_results": [
     {
       "category": "difficultés académiques",
-      "score": 0.85
+      "score": 0.48
+    },
+    {
+      "category": "stress et motivation",
+      "score": 0.22
+    },
+    {
+      "category": "orientation universitaire",
+      "score": 0.14
+    },
+    {
+      "category": "problèmes administratifs",
+      "score": 0.09
+    },
+    {
+      "category": "difficultés financières",
+      "score": 0.07
     }
-  ]
+  ],
+  "uncertain": false
 }
 ```
 
-Scores are ranking scores, not calibrated probabilities or medical diagnoses.
+The scores and category ordering above are illustrative; actual results depend on the input. Scores are comparative model outputs, not calibrated probabilities. The `uncertain` field is based on the thresholds described above and should not be treated as a diagnosis or a guarantee that the predicted category is correct.
 
 ## Environment variables
 
